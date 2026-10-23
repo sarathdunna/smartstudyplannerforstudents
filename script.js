@@ -81,6 +81,7 @@ function renderTasks() {
             ${overdue ? '<span class="pill high">Overdue</span>' : ''}
           </div>
           <div class="muted" style="margin:6px 0 4px">Due: ${formatDate(t.due)}</div>
+          ${t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : ''}
         </div>
         <div class="task-actions">
           ${!t.done ? `<button class="btn success" data-action="complete">Complete</button>` : ''}
@@ -117,7 +118,7 @@ function getLast7Dates() {
   return Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(now.getDate()-6+i);return d;});
 }
 function drawTasksPerDayChart() {
-  if (!chartCanvas) return;
+  if (!chartCanvas || !chartCanvas.clientWidth) return;  // hidden: draw when the Stats tab opens
   const ctx = chartCanvas.getContext('2d');
   const w = chartCanvas.width = chartCanvas.clientWidth * (window.devicePixelRatio || 1);
   const h = chartCanvas.height = 160 * (window.devicePixelRatio || 1);
@@ -156,6 +157,8 @@ function drawTasksPerDayChart() {
   }
 }
 function roundRect(ctx,x,y,w,h,r,fill,stroke){
+  if(w<=0||h<=0)return;
+  r=Math.min(r,w/2,h/2);
   ctx.beginPath();
   ctx.moveTo(x+r,y);
   ctx.lineTo(x+w-r,y);
@@ -191,9 +194,28 @@ function upsertTaskFromForm(e){
   if(!title||!dueVal){alert('Please fill all required fields');return;}
   let id=$('#editingId').value||generateId();
   const idx=tasks.findIndex(t=>t.id===id);
-  const task={id,title,due:new Date(dueVal).toISOString(),priority,notes,done:idx>=0?tasks[idx].done:false,createdAt:idx>=0?tasks[idx].createdAt:new Date().toISOString()};
+  const due=new Date(dueVal).toISOString();
+  const prev=idx>=0?tasks[idx]:null;
+  const task={id,title,due,priority,notes,done:prev?prev.done:false,notified:prev&&prev.due===due?prev.notified:false,createdAt:prev?prev.createdAt:new Date().toISOString()};
   if(idx>=0)tasks[idx]=task;else tasks.push(task);
   saveTasks(tasks);resetForm();renderTasks();
+  requestNotificationPermission();
+}
+
+// === Reminders ===
+function requestNotificationPermission(){
+  if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+}
+function checkReminders(){
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  let changed=false;
+  tasks.forEach(t=>{
+    if(!t.done && !t.notified && new Date(t.due)<=Date.now()){
+      new Notification('Study task due', {body:`${t.title} (${capitalize(t.priority)} priority)`});
+      t.notified=true; changed=true;
+    }
+  });
+  if(changed){saveTasks(tasks);renderTasks();}
 }
 
 // === Actions ===
@@ -234,6 +256,9 @@ updateStopwatchDisplay();
   dueInput.value=todayISO();
   renderTasks();
   taskForm.addEventListener('submit',upsertTaskFromForm);
+  taskForm.addEventListener('reset',e=>{e.preventDefault();resetForm();});
+  checkReminders();
+  setInterval(checkReminders,30000);
   taskListEl.addEventListener('click',onTaskListClick);
   window.addEventListener('resize',drawTasksPerDayChart);
   const tipsEl=$('#tips');

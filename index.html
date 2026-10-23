@@ -14,16 +14,16 @@
         <div class="brand-title">Smart Study Planner</div>
       </div>
       <nav class="tabs" role="tablist" aria-label="Views">
-        <button class="tab-btn" data-tab="tasks" aria-selected="true">Tasks</button>
-        <button class="tab-btn" data-tab="timeline">Timeline</button>
-        <button class="tab-btn" data-tab="stats">Stats</button>
+        <button class="tab-btn" role="tab" data-tab="tasks" aria-selected="true">Tasks</button>
+        <button class="tab-btn" role="tab" data-tab="timeline">Timeline</button>
+        <button class="tab-btn" role="tab" data-tab="stats">Stats</button>
       </nav>
     </div>
   </header>
 
   <main>
     <!-- Create / Edit Task -->
-    <section class="card" aria-labelledby="form-head">
+    <section class="card form-card" aria-labelledby="form-head">
       <div class="head"><h2 id="form-head">Create / Edit Task</h2></div>
       <div class="content">
         <form id="taskForm" autocomplete="off">
@@ -58,7 +58,7 @@
       </div>
     </section>
 
-    <!-- My Tasks ABOVE KPIs now -->
+    <!-- My Tasks -->
     <div class="card view" data-view="tasks">
       <div class="head"><h2>My Tasks</h2></div>
       <div class="content">
@@ -66,7 +66,7 @@
       </div>
     </div>
 
-    <!-- KPIs BELOW tasks -->
+    <!-- KPIs -->
     <div class="kpi">
       <div class="box"><div class="label">Total</div><div class="value" id="totalTasks">0</div></div>
       <div class="box"><div class="label">Completed</div><div class="value" id="completedTasks">0</div></div>
@@ -75,7 +75,7 @@
     </div>
 
     <!-- Stopwatch -->
-    <div class="card" style="margin-bottom:12px;">
+    <div class="card stopwatch-card">
       <div class="head"><h2>Stopwatch</h2></div>
       <div class="content stopwatch">
         <div id="stopwatchDisplay">00:00:00</div>
@@ -98,7 +98,7 @@
 
     <!-- Stats -->
     <div class="card view" data-view="stats" hidden>
-      <div class="head"><h2>Stats</h2></div>
+      <div class="head"><h2>Tasks due in the last 7 days</h2></div>
       <div class="content">
         <canvas id="tasksPerDayChart"></canvas>
       </div>
