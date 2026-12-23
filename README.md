@@ -46,3 +46,7 @@ Then visit http://localhost:5500.
 | `style.css` | Styles and responsive layout |
 | `script.js` | Tasks, reminders, timeline, chart and stopwatch |
 | `SMART STUDY PLANNER 1.pptx` | Project presentation |
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
